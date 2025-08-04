@@ -1,0 +1,131 @@
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/router';
+import { useAuth } from '../context/AuthContext';
+import styles from '@/styles/Budget.module.css';
+
+interface TopSpendingItem {
+  category: {
+    id: number;
+    name: string;
+  };
+  totalSpend: number;
+}
+
+const ViewBudgets = () => {
+  const [budgetsData, setBudgetsData] = useState<{ [key: string]: { 
+    actualSpend: number; 
+    budgetAmount: number;
+    overspent: boolean 
+  } }>({});
+  const [topSpending, setTopSpending] = useState<TopSpendingItem[]>([]);
+  const [monthlySpending, setMonthlySpending] = useState<{ [key: string]: number }>({});
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
+  const router = useRouter();
+  const { sessionToken } = useAuth();
+
+  useEffect(() => {
+    if (!sessionToken) {
+      router.push('/auth/login');
+    }
+  }, [sessionToken, router]);
+
+  const fetchBudgetsVsActualSpend = async () => {
+    const token = localStorage.getItem('sessionToken');
+    const response = await fetch(`http://localhost:8080/api/budgets/spend?startDate=${startDate}&endDate=${endDate}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (response.ok) {
+      const data = await response.json();
+      setBudgetsData(data);
+    } else {
+      console.error('Failed to fetch budgets vs actual spend', response.status);
+    }
+  };
+
+const fetchTopSpendingCategories = async () => {
+  const token = localStorage.getItem('sessionToken');
+  const response = await fetch(`http://localhost:8080/api/budgets/top-spending`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (response.ok) {
+    const data = await response.json();
+    setTopSpending(data);
+  } else {
+    console.error('Failed to fetch top spending categories', response.status);
+  }
+};
+
+const fetchMonthlySpending = async () => {
+  const token = localStorage.getItem('sessionToken');
+  const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (response.ok) {
+    const data = await response.json();
+    setMonthlySpending(data);
+  } else {
+    console.error('Failed to fetch monthly spending', response.status);
+  }
+};
+
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+  fetchBudgetsVsActualSpend();
+  fetchTopSpendingCategories();
+  fetchMonthlySpending();
+};
+
+
+  return (
+    <div className={styles.container}>
+      <h1 className={styles.h1}>Budget Info</h1>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          required
+        />
+        <input
+          type="date"
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+          required
+        />
+        <button className={styles.button} type="submit">View</button>
+      </form>
+
+      <h2 className={styles.h2}>Budgets vs Actual Spend</h2>
+      <ul className={styles.ul}>
+        {Object.entries(budgetsData).map(([categoryName, { actualSpend, budgetAmount, overspent }]) => (
+          <li key={categoryName} className={`${styles.li} ${overspent ? styles.overspent : ''}`}>
+            Category: {categoryName}, Actual Spend: ${actualSpend.toFixed(2)}, Budget Amount: ${budgetAmount.toFixed(2)}
+          </li>
+        ))}
+      </ul>
+
+      <h2 className={styles.h2}>Month-by-Month Spending</h2>
+      <ul className={styles.ul}>
+        {Object.entries(monthlySpending).map(([month, totalSpend]) => (
+          <li key={month} className={styles.li}>
+            Month: {month}, Total Spend: ${totalSpend.toFixed(2)}
+          </li>
+        ))}
+      </ul>
+
+      <h2 className={styles.h2}>Top 5 Spending Categories</h2>
+      <ul className={styles.ul}>
+        {topSpending.map(({ category, totalSpend }) => (
+          <li key={category.id} className={styles.li}>
+            Category: {category.name}, Total Spend: ${totalSpend.toFixed(2)}
+          </li>
+        ))}
+      </ul>
+
+    </div>
+  );
+};
+
+export default ViewBudgets;
+

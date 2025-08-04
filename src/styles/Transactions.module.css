@@ -1,0 +1,116 @@
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 10px;
+    font-family: Arial, sans-serif;
+}
+
+.h1 {
+    text-align: center;
+    color: #333;
+}
+
+.h2 {
+    margin-top: 20px;
+    color: #555;
+}
+
+.ul {
+    list-style-type: none;
+    padding: 0;
+}
+
+.li {
+    display: flex; /* Use flexbox for layout */
+    justify-content: space-between; /* Space between text and buttons */
+    align-items: center; /* Align items vertically */
+    padding: 5px;
+    border: 1px solid #ddd;
+    margin: 5px 0;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+}
+
+.actions {
+    display: flex; /* Use flexbox for the actions */
+    gap: 10px; /* Space between buttons */
+}
+
+.input, .select, .button {
+    padding: 6px;
+    margin: 5px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.button {
+    margin: 4px 0;
+    background-color: #0070f3;
+    color: white;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+
+.buttonEditDelete {
+    padding: 2px 7px;
+    margin: 5px 0;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+.button:hover {
+    background-color: #45a049;
+}
+
+.input[type="date"] {
+    cursor: pointer;
+}
+
+.formsContainer {
+    display: flex; /* Use flexbox for side by side layout */
+    justify-content: space-between; /* Space between the forms */
+    margin: 15px 0; /* Margin between sections */
+}
+
+.form {
+    flex: 1; /* Allow each form to grow equally */
+    margin: 0 10px; /* Space between the forms */
+    min-width: 300px; /* Minimum width for responsiveness */
+}
+
+.transactionRow {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  
+  .transactionDetails {
+    width: 300px; /* Adjust this width based on your longest left-side text */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  .additionalInfo {
+    white-space: nowrap;
+    color: #555;
+  }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  

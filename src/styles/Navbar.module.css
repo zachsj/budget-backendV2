@@ -1,0 +1,46 @@
+/* Navbar.module.css */
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.nav a {
+    margin: 0 1rem;
+    text-decoration: none;
+    color: #007bff;
+    font-weight: bold;
+}
+
+.nav a:hover {
+    text-decoration: underline;
+}
+
+.nav button {
+    background: none;
+    border: none;
+    color: #007bff;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.nav button:hover {
+    text-decoration: underline;
+}
+
+.nav a, .logoutButton {
+    font-size: 16px;
+}
+
+.logoutButton {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    color: inherit; /* Inherit color from nav styles */
+    margin-left: 15px; /* Add some spacing */
+}
+
