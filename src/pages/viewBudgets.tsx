@@ -25,14 +25,29 @@ const ViewBudgets = () => {
   const { sessionToken } = useAuth();
 
   useEffect(() => {
-    if (!sessionToken) {
-      router.push('/auth/login');
+    const today = new Date();
+    const end = today.toISOString().split("T")[0];
+    const start = new Date(today);
+    start.setMonth(today.getMonth() - 3);
+    const startStr = start.toISOString().split("T")[0];
+    const endStr = end;
+    setStartDate(startStr);
+    setEndDate(endStr);
+  
+    // Only fetch if user is logged in
+    if (sessionToken) {
+      fetchBudgetsVsActualSpend(startStr, endStr);
+      fetchTopSpendingCategories();
+      fetchMonthlySpending();
     }
-  }, [sessionToken, router]);
+  }, [sessionToken]);
+  
+  
 
-  const fetchBudgetsVsActualSpend = async () => {
+  const fetchBudgetsVsActualSpend = async (start?: string, end?: string) => {
     const token = localStorage.getItem('sessionToken');
-    const response = await fetch(`http://localhost:8080/api/budgets/spend?startDate=${startDate}&endDate=${endDate}`, {
+    const response = await fetch(`http://localhost:8080/api/budgets/spend?startDate=${start || startDate}&endDate=${end || endDate}`,
+    {
       headers: { Authorization: `Bearer ${token}` },
     });
     if (response.ok) {
@@ -128,4 +143,3 @@ const handleSubmit = (e: React.FormEvent) => {
 };
 
 export default ViewBudgets;
-

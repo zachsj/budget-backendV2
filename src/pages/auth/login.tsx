@@ -34,7 +34,7 @@ const Login = () => {
             setVisible(true);
             setTimeout(() => {
                 router.push('/profile');
-            }, 800)
+            }, 1000)
         } else {
             alert('Login failed, please register');
             console.error('Login failed');

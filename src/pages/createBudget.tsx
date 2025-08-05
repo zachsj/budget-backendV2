@@ -187,7 +187,7 @@ const CreateBudget = () => {
           const timer = setTimeout(() => {
               setVisible(false);
               setMessage('');
-          }, 800); // Notification disappears after 2 seconds
+          }, 1000); // Notification disappears after 2 seconds
 
           return () => clearTimeout(timer); // Cleanup the timer
       }
@@ -195,7 +195,7 @@ const CreateBudget = () => {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.h1}>Create Budget</h1>
+      <h1 className={styles.h1}>{editingBudget ? 'Update Budget' : 'Create Budget'}</h1>
       <form onSubmit={editingBudget ? handleUpdateBudget : handleCreateBudget}>
         <select
           className={styles.select}
