@@ -37,6 +37,8 @@ const CreateBudget = () => {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const router = useRouter();
   const { sessionToken } = useAuth();
+  const [message, setMessage] = useState('');
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (!sessionToken) {
@@ -100,7 +102,8 @@ const CreateBudget = () => {
         throw new Error('Failed to create budget');
       }
 
-      alert('Budget created successfully!');
+      setMessage('Budget created successfully!');
+      setVisible(true);
       setNewBudget({ categoryId: null, amount: 0, period: 'monthly', enabled: true });
       await fetchBudgets();
     } catch (err) {
@@ -144,7 +147,8 @@ const CreateBudget = () => {
         throw new Error('Failed to update budget');
       }
 
-      alert('Budget updated successfully!');
+      setMessage('Budget updated successfully!');
+      setVisible(true);
       setEditingBudget(null);
       setNewBudget({ categoryId: null, amount: 0, period: 'monthly', enabled: true });
       await fetchBudgets();
@@ -169,13 +173,25 @@ const CreateBudget = () => {
         throw new Error('Failed to delete budget');
       }
 
-      alert('Budget deleted successfully!');
+      setMessage('Budget deleted successfully!');
+      setVisible(true);
       await fetchBudgets();
     } catch (err) {
       console.error(err);
       alert('Failed to delete budget');
     }
   };
+
+    useEffect(() => {
+      if (visible) {
+          const timer = setTimeout(() => {
+              setVisible(false);
+              setMessage('');
+          }, 800); // Notification disappears after 2 seconds
+
+          return () => clearTimeout(timer); // Cleanup the timer
+      }
+  }, [visible]);
 
   return (
     <div className={styles.container}>
@@ -224,6 +240,7 @@ const CreateBudget = () => {
         <button className={styles.button} type="submit">
           {editingBudget ? 'Update Budget' : 'Create Budget'}
         </button>
+        {visible && <div className={styles.notify}>{message}</div>}
       </form>
 
       <h2 className={styles.h2}>Current Budgets</h2>

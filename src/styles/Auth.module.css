@@ -55,3 +55,14 @@
     margin-bottom: 1rem; /* Space below error messages */
 }
 
+.notify {
+    padding: 10px;
+    margin-bottom: 20px;
+    color: rgb(91, 99, 171);
+    transition: opacity 0.5s ease; /* Smooth fade-out effect */
+    opacity: 1; /* Fully visible */
+}
+
+.notify.hidden {
+    opacity: 0; /* Hidden state for fade-out */
+}

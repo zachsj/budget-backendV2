@@ -320,7 +320,7 @@ const handleEditTransaction = async (id: number, updatedTransaction: any) => {
       body: JSON.stringify(updatedTransaction),
    });
    if (response.ok) {
-      alert('Transaction updated!');
+      //alert('Transaction updated!');
       fetchTransactions(); // reload list
       fetchAccounts();
    } else {
@@ -337,7 +337,7 @@ const handleDeleteTransaction = async (id: number) => {
       },
    });
    if (response.ok) {
-      alert('Transaction deleted!');
+      //alert('Transaction deleted!');
       fetchTransactions(); // reload list
       fetchAccounts();
    } else {
@@ -391,15 +391,12 @@ const handleTagChange = (tag: string) => {
   );
 };
 
-
-
 const handleLogout = () => {
     setSessionToken(null);
     localStorage.removeItem('sessionToken');
-    alert("You are now logged out")
+    //alert("You are now logged out")
     router.push('/auth/login');
 };
-
 
    return (
        <div className={styles.container}>

@@ -14,6 +14,8 @@ const Profile = () => {
     const [password, setPassword] = useState('');
     const router = useRouter();
     const { sessionToken, setSessionToken } = useAuth();
+    const [message, setMessage] = useState('');
+    const [visible, setVisible] = useState(false);
 
     useEffect(() => {
         const storedToken = localStorage.getItem('sessionToken')
@@ -51,17 +53,29 @@ const Profile = () => {
         });
 
         if (response.ok) {
-            alert('Profile updated successfully!');
+            setMessage('Profile updated successfully!');
+            setVisible(true);
             setPassword('');
         } else {
             console.error('Update failed');
         }
     };
 
+    useEffect(() => {
+        if (visible) {
+            const timer = setTimeout(() => {
+                setVisible(false);
+                setMessage('');
+            }, 2000); // Notification disappears after 2 seconds
+
+            return () => clearTimeout(timer); // Cleanup the timer
+        }
+    }, [visible]);
+
     const handleLogout = () => {
         setSessionToken(null);
         localStorage.removeItem('sessionToken');
-        alert("You are now logged out")
+        //alert("You are now logged out")
         router.push('/auth/login');
     };
 
@@ -73,6 +87,7 @@ const Profile = () => {
             <input type="text" placeholder="Full Name" value={user.fullName} onChange={(e) => setUser({ ...user, fullName: e.target.value })} required className={styles.input}  />
             <input type="text" placeholder="Phone" value={user.phoneNumber} onChange={(e) => setUser({ ...user, phoneNumber: e.target.value })} required className={styles.input}  />
             <button type="submit" className={styles.button}>Update Profile</button>
+            {visible && <div className={styles.notify}>{message}</div>}
         </form>
         </div>
         

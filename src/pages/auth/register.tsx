@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../context/AuthContext';
 import styles from '@/styles/Auth.module.css';
@@ -17,6 +17,8 @@ const Register = () => {
     const [phoneNumber, setPhoneNumber] = useState('');
     const router = useRouter();
     const { setSessionToken } = useAuth();
+    const [message, setMessage] = useState('');
+    const [visible, setVisible] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -30,10 +32,13 @@ const Register = () => {
         });
 
         if (response.ok) {
-            alert('Signup successful!');
+            setMessage('Signup Successful!');
+            setVisible(true);
             const data = await response.json();
             setSessionToken(data.sessionToken);
-            router.push('/auth/login');
+            setTimeout(() => {
+                router.push('/auth/login');
+            }, 800)
         } else {
             const errorData = await response.json();
             console.error('Signup error:', errorData);
@@ -45,6 +50,17 @@ const Register = () => {
     }
     };
 
+    useEffect(() => {
+        if (visible) {
+            const timer = setTimeout(() => {
+                setVisible(false);
+                setMessage('');
+            }, 2000); // Notification disappears after 2 seconds
+
+            return () => clearTimeout(timer); // Cleanup the timer
+        }
+    }, [visible]);
+
     return (
         <div className={styles.container}>
         <form onSubmit={handleSubmit} className={styles.form}>
@@ -53,6 +69,7 @@ const Register = () => {
             <input type="text" placeholder="Full Name" onChange={(e) => setFullName(e.target.value)} required className={styles.input} />
             <input type="text" placeholder="Phone Number" onChange={(e) => setPhoneNumber(e.target.value)} required className={styles.input} />
             <button type="submit" className={styles.button}>Sign Up</button>
+            {visible && <div className={styles.notify}>{message}</div>}
         </form>
         </div>
     );

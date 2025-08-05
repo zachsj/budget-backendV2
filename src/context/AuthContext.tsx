@@ -5,6 +5,7 @@ interface AuthContextType {
   setSessionToken: (token: string | null) => void;
 }
 
+//createContext used to manage state across components w/o passing props(prop drilling).
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

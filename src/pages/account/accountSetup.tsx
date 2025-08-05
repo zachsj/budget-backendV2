@@ -14,6 +14,8 @@ const AccountSetup = () => {
     const [type, setType] = useState('CHECKING'); // or 'SAVINGS'
     const [balance, setBalance] = useState<string>('');
     const [accounts, setAccounts] = useState<Account[]>([]);
+    const [message, setMessage] = useState('');
+    const [visible, setVisible] = useState(false);
 
     // Fetch existing accounts
         const fetchAccounts = async () => {
@@ -60,7 +62,8 @@ const AccountSetup = () => {
         });
 
         if (response.ok) {
-            alert('Account created successfully');
+            setMessage('Account created successfully!');
+            setVisible(true);
             setDescription('');
             setBalance('');
             // Optionally refresh the account list
@@ -69,6 +72,18 @@ const AccountSetup = () => {
             alert('Failed to create account');
         }
     };
+
+    useEffect(() => {
+        if (visible) {
+            const timer = setTimeout(() => {
+                setVisible(false);
+                setMessage('');
+            }, 2000); // Notification disappears after 3 seconds
+
+            return () => clearTimeout(timer); // Cleanup the timer
+        }
+    }, [visible]);
+
 
     return (
         <div className={styles.container}>
@@ -93,6 +108,7 @@ const AccountSetup = () => {
                     required className={styles.input}
                 />
                 <button type="submit" className={styles.button}>Create Account</button>
+                {visible && <div className={styles.notify}>{message}</div>}
             </form>
             <h2>Your Accounts</h2>
             <ul>

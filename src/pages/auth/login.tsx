@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../../context/AuthContext';
 import styles from '@/styles/Auth.module.css';
@@ -13,6 +13,8 @@ const Login = () => {
     const [password, setPassword] = useState('');
     const router = useRouter();
     const { setSessionToken } = useAuth();
+    const [message, setMessage] = useState('');
+    const [visible, setVisible] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -28,12 +30,27 @@ const Login = () => {
             const user = await response.json();
             setSessionToken(user.sessionToken);
             localStorage.setItem('sessionToken', user.sessionToken)
-            alert("Login Successful")
-            router.push('/profile');
+            setMessage('Login Successful!');
+            setVisible(true);
+            setTimeout(() => {
+                router.push('/profile');
+            }, 800)
         } else {
+            alert('Login failed, please register');
             console.error('Login failed');
         }
     };
+
+    useEffect(() => {
+        if (visible) {
+            const timer = setTimeout(() => {
+                setVisible(false);
+                setMessage('');
+            }, 2000); // Notification disappears after 2 seconds
+
+            return () => clearTimeout(timer); // Cleanup the timer
+        }
+    }, [visible]);
 
     return (
         <div className={styles.container}>
@@ -41,6 +58,7 @@ const Login = () => {
             <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} required className={styles.input} />
             <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required className={styles.input} />
             <button type="submit" className={styles.button}>Login</button>
+            {visible && <div className={styles.notify}>{message}</div>}
         </form>
         </div>
     );
