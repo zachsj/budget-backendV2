@@ -1,5 +1,5 @@
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../context/AuthContext';
 import styles from '@/styles/Transactions.module.css';
@@ -12,10 +12,10 @@ interface Account {
   balance: number;
 }
 
-interface Category {
+/*interface Category {
   id: number;
   name: string;
-}
+} */
 
 interface Transaction {
   id: number;
@@ -88,15 +88,15 @@ const Transactions = () => {
   });
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
-  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
+  //const [selectedAccount, setSelectedAccount] = useState<Account | null>(null);
   const router = useRouter();
-  const { sessionToken, setSessionToken } = useAuth();
+  const { sessionToken } = useAuth();
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [budgets, setBudgets] = useState<Budget[]>([]);
 
 
   // Existing state declarations...
-  const [selectedBudgetCategory, setSelectedBudgetCategory] = useState<number | null>(null);
+  //const [selectedBudgetCategory, setSelectedBudgetCategory] = useState<number | null>(null);
   const [optionalTags, setOptionalTags] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   
@@ -229,9 +229,11 @@ useEffect(() => {
   };
 
   useEffect(() => {
-   console.log('[useEffect] Filter changed, fetching transactions with filter:', filter);
+   const run = async () => {
       setCurrentPage(0);
       fetchTransactions(0);
+   };
+   run();
   }, [filter]);
   
 
@@ -296,7 +298,7 @@ useEffect(() => {
       });
       setOptionalTags([]);
       setSelectedTags([]);
-      setSelectedBudgetCategory(null);
+      //setSelectedBudgetCategory(null);
 
 
   
@@ -309,7 +311,7 @@ useEffect(() => {
   }; 
   
  
-const handleEditTransaction = async (id: number, updatedTransaction: any) => {
+const handleEditTransaction = async (id: number, updatedTransaction: Partial<Transaction>) => {
    const token = localStorage.getItem('sessionToken');
    const response = await fetch(`http://localhost:8080/api/transactions/${id}`, {
       method: 'PUT',
@@ -375,12 +377,12 @@ const handleExportCsv = async () => {
   const selectedBudget = budgets.find(b => b.id === budgetId);
   
   if (selectedBudget) {
-    setSelectedBudgetCategory(selectedBudget.id);
+    //setSelectedBudgetCategory(selectedBudget.id);
     const categoryName = selectedBudget.category.name;
     setOptionalTags(categoryTags[categoryName] || []);
     setSelectedTags([]); // Reset tags when budget changes
   } else {
-    setSelectedBudgetCategory(null);
+    //setSelectedBudgetCategory(null);
     setOptionalTags([]);
   }
 };
@@ -391,12 +393,6 @@ const handleTagChange = (tag: string) => {
   );
 };
 
-const handleLogout = () => {
-    setSessionToken(null);
-    localStorage.removeItem('sessionToken');
-    //alert("You are now logged out")
-    router.push('/auth/login');
-};
 
    return (
        <div className={styles.container}>
@@ -447,7 +443,13 @@ const handleLogout = () => {
                    <option key={account.id} value={account.id}>{account.description} - {account.type}</option>
                  ))}
                </select>
-               <button className={styles.button} type="submit">Filter</button>
+               {/*<button className={styles.button} type="submit">Filter</button> */}
+               <button className={styles.button} type="button" onClick={() =>
+                setFilter({startDate: '', endDate: '', budgetFromId: null, accountFromId: null
+                 })
+                }>Reset Filters
+                </button>
+
              </form>
            </div>
     

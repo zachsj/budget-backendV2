@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/router';
+/*import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import styles from '@/styles/Budget.module.css';
 
@@ -21,7 +20,6 @@ const ViewBudgets = () => {
   const [monthlySpending, setMonthlySpending] = useState<{ [key: string]: number }>({});
   const [startDate, setStartDate] = useState<string>('');
   const [endDate, setEndDate] = useState<string>('');
-  const router = useRouter();
   const { sessionToken } = useAuth();
 
   useEffect(() => {
@@ -40,7 +38,7 @@ const ViewBudgets = () => {
       fetchTopSpendingCategories();
       fetchMonthlySpending();
     }
-  }, [sessionToken]);
+  }, [sessionToken,]);
   
   
 
@@ -89,7 +87,134 @@ const handleSubmit = (e: React.FormEvent) => {
   fetchBudgetsVsActualSpend();
   fetchTopSpendingCategories();
   fetchMonthlySpending();
-};
+}; */
+
+
+import { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
+import styles from '@/styles/Budget.module.css';
+
+interface TopSpendingItem {
+  category: {
+    id: number;
+    name: string;
+  };
+  totalSpend: number;
+}
+
+const ViewBudgets = () => {
+  const [budgetsData, setBudgetsData] = useState<{
+    [key: string]: { actualSpend: number; budgetAmount: number; overspent: boolean }
+  }>({});
+  const [topSpending, setTopSpending] = useState<TopSpendingItem[]>([]);
+  const [monthlySpending, setMonthlySpending] = useState<{ [key: string]: number }>({});
+  const [startDate, setStartDate] = useState<string>('');
+  const [endDate, setEndDate] = useState<string>('');
+  const { sessionToken } = useAuth();
+
+  useEffect(() => {
+    if (!sessionToken) return;
+
+    const today = new Date();
+    const end = today.toISOString().split("T")[0];
+    const start = new Date(today);
+    start.setMonth(today.getMonth() - 3);
+    const startStr = start.toISOString().split("T")[0];
+    const endStr = end;
+
+    setStartDate(startStr);
+    setEndDate(endStr);
+
+    const token = localStorage.getItem('sessionToken');
+
+    const fetchBudgetsVsActualSpend = async () => {
+      const response = await fetch(
+        `http://localhost:8080/api/budgets/spend?startDate=${startStr}&endDate=${endStr}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setBudgetsData(data);
+      } else {
+        console.error('Failed to fetch budgets vs actual spend', response.status);
+      }
+    };
+
+    const fetchTopSpendingCategories = async () => {
+      const response = await fetch(`http://localhost:8080/api/budgets/top-spending`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setTopSpending(data);
+      } else {
+        console.error('Failed to fetch top spending categories', response.status);
+      }
+    };
+
+    const fetchMonthlySpending = async () => {
+      const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setMonthlySpending(data);
+      } else {
+        console.error('Failed to fetch monthly spending', response.status);
+      }
+    };
+
+    fetchBudgetsVsActualSpend();
+    fetchTopSpendingCategories();
+    fetchMonthlySpending();
+  }, [sessionToken]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // On submit, fetch using whatever date range is currently selected
+    const token = localStorage.getItem('sessionToken');
+
+    const fetchBudgetsVsActualSpend = async () => {
+      const response = await fetch(
+        `http://localhost:8080/api/budgets/spend?startDate=${startDate}&endDate=${endDate}`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      if (response.ok) {
+        const data = await response.json();
+        setBudgetsData(data);
+      } else {
+        console.error('Failed to fetch budgets vs actual spend', response.status);
+      }
+    };
+
+    const fetchTopSpendingCategories = async () => {
+      const response = await fetch(`http://localhost:8080/api/budgets/top-spending`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setTopSpending(data);
+      } else {
+        console.error('Failed to fetch top spending categories', response.status);
+      }
+    };
+
+    const fetchMonthlySpending = async () => {
+      const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setMonthlySpending(data);
+      } else {
+        console.error('Failed to fetch monthly spending', response.status);
+      }
+    };
+
+    fetchBudgetsVsActualSpend();
+    fetchTopSpendingCategories();
+    fetchMonthlySpending();
+  };
 
 
   return (
@@ -108,7 +233,7 @@ const handleSubmit = (e: React.FormEvent) => {
           onChange={(e) => setEndDate(e.target.value)}
           required
         />
-        <button className={styles.button} type="submit">View</button>
+        <button className={`${styles.button} ${styles.viewButton}`} type="submit">View</button>
       </form>
 
       <h2 className={styles.h2}>Budgets vs Actual Spend</h2>

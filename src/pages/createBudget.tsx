@@ -1,4 +1,3 @@
-// pages/create-budget.tsx
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
@@ -187,7 +186,7 @@ const CreateBudget = () => {
           const timer = setTimeout(() => {
               setVisible(false);
               setMessage('');
-          }, 1000); // Notification disappears after 2 seconds
+          }, 2000); // Notification disappears after 2 seconds
 
           return () => clearTimeout(timer); // Cleanup the timer
       }
@@ -229,6 +228,10 @@ const CreateBudget = () => {
           <option value="quarterly">Quarterly</option>
           <option value="yearly">Yearly</option>
         </select>
+        <button className={`${styles.button} ${styles.createButton}`} type="submit">
+          {editingBudget ? 'Update Budget' : 'Create Budget'}
+        </button>
+        {visible && <div className={styles.notify}>{message}</div>}
         <label>
           <input
             type="checkbox"
@@ -237,10 +240,6 @@ const CreateBudget = () => {
           />
           <span className={styles.checkboxLabel}>Enabled</span>
         </label>
-        <button className={styles.button} type="submit">
-          {editingBudget ? 'Update Budget' : 'Create Budget'}
-        </button>
-        {visible && <div className={styles.notify}>{message}</div>}
       </form>
 
       <h2 className={styles.h2}>Current Budgets</h2>

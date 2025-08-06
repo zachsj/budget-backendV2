@@ -88,6 +88,26 @@
   gap: 0.5rem;
 }
 
+.createButton {
+  width: 16%;
+  padding: .2rem 0.3rem;
+  margin-right: 0.5rem;
+  font-size: .95rem;
+  border: none;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.viewButton {
+  width: 10%;
+  padding: .15rem 0.3rem;
+  margin-left: 0.5rem;
+  font-size: .95rem;
+  border: none;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
 .editButton,
 .deleteButton {
   padding: 0.2rem 0.5rem;
@@ -116,7 +136,7 @@
 }
 
 .checkboxLabel {
-  margin-left: 0.5rem; /* Adjust the value as needed */
+  margin-left: 0.5rem; 
 }
 
 .overspent {

@@ -72,13 +72,6 @@ const Profile = () => {
         }
     }, [visible]);
 
-    const handleLogout = () => {
-        setSessionToken(null);
-        localStorage.removeItem('sessionToken');
-        //alert("You are now logged out")
-        router.push('/auth/login');
-    };
-
     return (
         <div className={styles.container}>
         <form onSubmit={handleUpdate} className={styles.form}>
