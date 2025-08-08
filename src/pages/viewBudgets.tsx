@@ -169,6 +169,8 @@ const ViewBudgets = () => {
     fetchMonthlySpending();
   }, [sessionToken]);
 
+  // To resolve eslint warning, needed fetch functions above for initial render w/default calendar dates
+  // and again below for when user submits specific dates.
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // On submit, fetch using whatever date range is currently selected

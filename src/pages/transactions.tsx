@@ -1,8 +1,9 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../context/AuthContext';
 import styles from '@/styles/Transactions.module.css';
+import { useAlertContext } from '@/context/AlertContext';
 
 
 interface Account {
@@ -46,7 +47,8 @@ interface NewTransaction {
   startDate: string;
   endDate: string;
   budgetFromId: number | null;
-  accountFromId: number | null; // Change here
+  accountFromId: number | null; 
+  includeFuture: boolean;
 }
 
 interface RecurringParent {
@@ -72,7 +74,8 @@ const Transactions = () => {
       startDate: '',
       endDate: '',
       budgetFromId: null,
-      accountFromId: null, 
+      accountFromId: null,
+      includeFuture: false, 
   });
   const [newTransaction, setNewTransaction] = useState<NewTransaction>({
       date: '',
@@ -110,9 +113,8 @@ const Transactions = () => {
       'Entertainment': ['Movies/Concerts/Events', 'Travel/Vacation', 'Streaming Services'],
       'Health': ['Spa/Massage', 'Therapy', 'Gym Membership'],
       'Misc': ['Gifts', 'Office Supplies', 'Unexpected Expense']
-
-
     };
+  const { refreshAlerts } = useAlertContext();
   
   useEffect(() => {
    if (!sessionToken) {
@@ -183,11 +185,11 @@ useEffect(() => {
    }
    };
 
-  // Fetch transactions based on filter
-  const fetchTransactions = async (page = 0, size = 10) => {
+  // Fetch transactions based on filter. See notes in AlertContext file regarding useCallback purpose.
+  const fetchTransactions = useCallback(async (page = 0, size = 10) => {
     const token = localStorage.getItem('sessionToken');
   
-    if (filter.endDate) {
+    if (filter.includeFuture && filter.endDate) {
       await generateFutureTransactions(filter.endDate);
     }
   
@@ -196,12 +198,16 @@ useEffect(() => {
     params.append('page', page.toString());
     params.append('size', size.toString());
   
-    if (filter.startDate && filter.startDate.trim() !== '') {
+    if (filter.startDate && filter.startDate.trim() !== '') { //after the && confirms not just white space
       params.append('startDate', filter.startDate);
     }
-    if (filter.endDate && filter.endDate.trim() !== '') {
+    if (!filter.includeFuture) {
+      const today = new Date().toISOString().split('T')[0]; //converts to ISO format & splits at T
+      //and keeps everything before the T  2025-08-07T12:34:56.789Z which is just the date.
+      params.append('endDate', today);
+    } else if (filter.endDate && filter.endDate.trim() !== '') {
       params.append('endDate', filter.endDate);
-    }
+    }    
     if (filter.budgetFromId !== null && filter.budgetFromId !== undefined) {
       params.append('budgetFromId', filter.budgetFromId.toString());
     }
@@ -226,15 +232,15 @@ useEffect(() => {
     } else {
       console.error('Failed to fetch transactions:', response.status);
     }
-  };
+  }, [filter])
 
   useEffect(() => {
-   const run = async () => {
-      setCurrentPage(0);
-      fetchTransactions(0);
-   };
-   run();
+    setCurrentPage(0);
   }, [filter]);
+
+  useEffect(() => {
+      fetchTransactions(currentPage);
+  }, [fetchTransactions, currentPage]);
   
 
   const handleAddTransaction = async (e: React.FormEvent) => {
@@ -262,15 +268,13 @@ useEffect(() => {
         : null,
         tags: selectedTags
     };
-    console.log('Transaction to send:', transactionToSend); // Debugging line
-    console.log('Transaction to send:', transactionToSend);
-  
+    const token = localStorage.getItem('sessionToken');
     try {
       const res = await fetch('http://localhost:8080/api/transactions', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(transactionToSend)
       });
@@ -282,6 +286,7 @@ useEffect(() => {
       const savedTransaction = await res.json();
       console.log('Saved transaction response:', savedTransaction);
 
+      setFilter(prev => ({ ...prev, includeFuture: false }));
       await fetchTransactions(0);
   
       // Reset form
@@ -294,22 +299,18 @@ useEffect(() => {
         transactionType: 'EXPENSE',
         recurrence: 'none',
         categories: [],
-        tags: []
+        tags: [],
       });
       setOptionalTags([]);
       setSelectedTags([]);
       //setSelectedBudgetCategory(null);
-
-
-  
       await fetchAccounts();
-  
+      await refreshAlerts();
     } catch (err) {
       console.error(err);
       alert('Failed to add transaction');
     } 
   }; 
-  
  
 const handleEditTransaction = async (id: number, updatedTransaction: Partial<Transaction>) => {
    const token = localStorage.getItem('sessionToken');
@@ -325,6 +326,7 @@ const handleEditTransaction = async (id: number, updatedTransaction: Partial<Tra
       //alert('Transaction updated!');
       fetchTransactions(); // reload list
       fetchAccounts();
+      await refreshAlerts();
    } else {
       alert('Failed to update transaction');
    }
@@ -342,6 +344,7 @@ const handleDeleteTransaction = async (id: number) => {
       //alert('Transaction deleted!');
       fetchTransactions(); // reload list
       fetchAccounts();
+      await refreshAlerts();
    } else {
       alert('Failed to delete transaction');
    }
@@ -389,6 +392,7 @@ const handleExportCsv = async () => {
 
 const handleTagChange = (tag: string) => {
   setSelectedTags(prev => 
+    //creates a new array, if prev includes tag then t !== tag excludes it, otherwise include.
     prev.includes(tag) ? prev.filter(t => t !== tag) : [...prev, tag]
   );
 };
@@ -444,15 +448,24 @@ const handleTagChange = (tag: string) => {
                  ))}
                </select>
                {/*<button className={styles.button} type="submit">Filter</button> */}
-               <button className={styles.button} type="button" onClick={() =>
-                setFilter({startDate: '', endDate: '', budgetFromId: null, accountFromId: null
-                 })
-                }>Reset Filters
+               <button className={styles.button} type="button" onClick={() => {
+                setFilter({startDate: '', endDate: '', budgetFromId: null, accountFromId: null,
+                 includeFuture: false,});
+               }}
+                >
+                  Reset Filters
                 </button>
-
              </form>
+             <label>
+            <input
+              type="checkbox"
+              checked={filter.includeFuture}
+              onChange={(e) => setFilter({ ...filter, includeFuture: e.target.checked })}
+            />
+            Include Future Transactions
+           </label>
            </div>
-    
+
            <div className={styles.form}>
              <h2 className={styles.h2}>Add Transaction</h2>
              <form onSubmit={handleAddTransaction}>
@@ -578,38 +591,39 @@ const handleTagChange = (tag: string) => {
          </div>
     
 
-         <h2 className={styles.h2}>Transactions</h2>
-<ul className={styles.ul}>
-  {transactions.map(transaction => {
-    console.log('Rendering transaction:', transaction); // Log each transaction
+          <h2 className={styles.h2}>Transactions</h2>
+          <ul className={styles.ul}>
+            {transactions.map(transaction => {
+              //console.log('Rendering transaction:', transaction); // Log each transaction
 
-    return (
-      <li className={styles.li} key={transaction.id}>
-        <div className={styles.transactionRow}>
-          <span className={styles.transactionDetails}>
-            {transaction.date} - {transaction.description} - ${transaction.amount.toFixed(2)}
-          </span>
-          <span className={styles.additionalInfo}>
-          {transaction.accountFrom && (
-              <> - Account: {transaction.accountFrom.type}</>
-            )}
-            {transaction.budgetFrom && (
-              <> - Budget: {transaction.budgetFrom.category.name}</>
-            )}
-            {transaction.tags && transaction.tags.length > 0 && (
-              <> - Tags: {transaction.tags.join(', ')}</>
-            )}
-          </span>
-        </div>
+              return (
+                <li className={styles.li} key={transaction.id}>
+                  <div className={styles.transactionRow}>
+                    <span className={styles.transactionDetails}>
+                      {transaction.date} - {transaction.description} - ${transaction.amount.toFixed(2)}
+                      <p>{transaction.accountFrom && (
+                        <> Account: {transaction.accountFrom.type}</>
+                      )}</p>
+                    </span>
+                    <span className={styles.additionalInfo}>
+                    
+                      {transaction.budgetFrom && (
+                        <> - Budget: {transaction.budgetFrom.category.name}</>
+                      )}
+                      {transaction.tags && transaction.tags.length > 0 && (
+                        <> - Tags: {transaction.tags.join(', ')}</>
+                      )}
+                    </span>
+                  </div>
 
-        <div className={styles.actions}>
-          <button onClick={() => setEditingTransaction(transaction)} className={styles.buttonEditDelete}>Edit</button>
-          <button onClick={() => handleDeleteTransaction(transaction.id)} className={styles.buttonEditDelete}>Delete</button>
-        </div>
-      </li>
-    );
-  })}
-</ul>  
+                  <div className={styles.actions}>
+                    <button onClick={() => setEditingTransaction(transaction)} className={styles.buttonEditDelete}>Edit</button>
+                    <button onClick={() => handleDeleteTransaction(transaction.id)} className={styles.buttonEditDelete}>Delete</button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>  
          {editingTransaction && (
            <form
              className={styles.form}

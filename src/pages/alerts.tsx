@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { useAuth } from "../context/AuthContext";
+import { useAlertContext } from "@/context/AlertContext";
 import styles from "@/styles/AlertsPage.module.css";
 
 const AlertsPage: React.FC = () => {
@@ -9,6 +10,7 @@ const AlertsPage: React.FC = () => {
   const [alerts, setAlerts] = useState<string[]>([]);
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const { alertCount } = useAlertContext();
 
   // Redirect to login if not authenticated
   useEffect(() => {
@@ -47,7 +49,7 @@ const AlertsPage: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>Alerts</h1>
+      <h1 className={styles.title}>Alerts ({alertCount})</h1>
 
       <div className={styles.dateRange}>
         <label>

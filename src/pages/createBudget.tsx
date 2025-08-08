@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import { useAuth } from '../context/AuthContext';
 import styles from '@/styles/Budget.module.css';
+import { useAlertContext } from '@/context/AlertContext';
 
 interface Category {
   id: number;
@@ -33,11 +34,13 @@ const CreateBudget = () => {
     period: 'monthly',
     enabled: true,
   });
+  const [newCategoryName, setNewCategoryName] = useState('')
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const router = useRouter();
   const { sessionToken } = useAuth();
   const [message, setMessage] = useState('');
   const [visible, setVisible] = useState(false);
+  const { refreshAlerts } = useAlertContext();
 
   useEffect(() => {
     if (!sessionToken) {
@@ -46,7 +49,11 @@ const CreateBudget = () => {
   }, [sessionToken, router]);
 
   useEffect(() => {
-    const fetchCategories = async () => {
+    fetchCategories();
+    fetchBudgets();
+  }, []);
+
+  const fetchCategories = async () => {
       const token = localStorage.getItem('sessionToken');
       const response = await fetch('http://localhost:8080/api/categories', {
         headers: { Authorization: `Bearer ${token}` },
@@ -57,11 +64,7 @@ const CreateBudget = () => {
       } else {
         console.error('Failed to fetch categories', response.status);
       }
-    };
-
-    fetchCategories();
-    fetchBudgets();
-  }, []);
+    }; 
 
   const fetchBudgets = async () => {
     const token = localStorage.getItem('sessionToken');
@@ -75,6 +78,51 @@ const CreateBudget = () => {
       console.error('Failed to fetch budgets', response.status);
     }
   };
+
+  /*const refreshAlerts = async () => {
+    // Fetch alerts after budget modification
+    const token = localStorage.getItem('sessionToken');
+    const response = await fetch(`http://localhost:8080/api/budgets/alerts?startDate=2025-06-01&endDate=2025-08-31`, {
+        headers: { Authorization: `Bearer ${token}` },
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      if (Array.isArray(data.alerts)) {
+          setAlertCount(data.alerts.length); // Update alert count in context
+      }
+  } else {
+      console.error('Failed to fetch alerts', response.status);
+  }
+}; */
+
+
+  const handleCreateCategory = async () => {
+    const token = localStorage.getItem('sessionToken');
+
+    try {
+        const response = await fetch('http://localhost:8080/api/categories', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({ name: newCategoryName }),
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to create category');
+        }
+
+        setMessage('Category created successfully!');
+        setVisible(true);
+        setNewCategoryName(''); // Reset input
+        await fetchCategories();
+    } catch (err) {
+        console.error(err);
+        alert('Failed to create category');
+    }
+};
 
   const handleCreateBudget = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -105,6 +153,7 @@ const CreateBudget = () => {
       setVisible(true);
       setNewBudget({ categoryId: null, amount: 0, period: 'monthly', enabled: true });
       await fetchBudgets();
+      await refreshAlerts();
     } catch (err) {
       console.error(err);
       alert('Failed to create budget');
@@ -151,6 +200,7 @@ const CreateBudget = () => {
       setEditingBudget(null);
       setNewBudget({ categoryId: null, amount: 0, period: 'monthly', enabled: true });
       await fetchBudgets();
+      await refreshAlerts();
     } catch (err) {
       console.error(err);
       alert('Failed to update budget');
@@ -175,6 +225,7 @@ const CreateBudget = () => {
       setMessage('Budget deleted successfully!');
       setVisible(true);
       await fetchBudgets();
+      await refreshAlerts();
     } catch (err) {
       console.error(err);
       alert('Failed to delete budget');
@@ -210,6 +261,13 @@ const CreateBudget = () => {
             </option>
           ))}
         </select>
+        <input
+          type="text"
+          value={newCategoryName}
+          onChange={(e) => setNewCategoryName(e.target.value)}
+          placeholder="New Category Name"
+          />
+        <button type="button" onClick={handleCreateCategory}>Create Category</button>
         <input
           className={styles.input}
           type="number"

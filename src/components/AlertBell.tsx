@@ -1,24 +1,17 @@
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useAlertContext } from "@/context/AlertContext";
 import styles from "@/styles/AlertBell.module.css";
 
 const AlertBell: React.FC = () => {
   const { sessionToken } = useAuth();
-  const [alertCount, setAlertCount] = useState(0);
+  const { alertCount, refreshAlerts } = useAlertContext();
 
   useEffect(() => {
     if (!sessionToken) return;
-    fetch(`http://localhost:8080/api/budgets/alerts?startDate=2025-06-01&endDate=2025-08-31`, {
-      headers: { Authorization: `Bearer ${sessionToken}` },
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data.alerts)) {
-          setAlertCount(data.alerts.length);
-        }
-      });
-  }, [sessionToken]);
+      refreshAlerts();
+  }, [sessionToken, refreshAlerts]);
 
   if (!sessionToken) return null;
 
