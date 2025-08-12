@@ -110,7 +110,7 @@ const Transactions = () => {
       'Transportation': ['Car Payment', 'Fuel', 'Ride-shares'],
       'Debt Payments': ['Credit Card payments', 'Student Loans', 'Personal Loans'],
       'Personal & Family': ['Childcare/Daycare', 'Pet Expenses', 'Clothing/Shoes'],
-      'Entertainment': ['Movies/Concerts/Events', 'Travel/Vacation', 'Streaming Services'],
+      'Entertainment': ['Movies/Events', 'Travel/Vacation', 'Streaming Services'],
       'Health': ['Spa/Massage', 'Therapy', 'Gym Membership'],
       'Misc': ['Gifts', 'Office Supplies', 'Unexpected Expense']
     };
@@ -416,13 +416,13 @@ const handleTagChange = (tag: string) => {
              <h2 className={styles.h2}>Filter Transactions</h2>
              <form onSubmit={(e) => { e.preventDefault(); setCurrentPage(0); fetchTransactions(0); }}>
                <input
-                 className={styles.input}
+                 className={styles.dateInput}
                  type="date"
                  value={filter.startDate}
                  onChange={(e) => setFilter({ ...filter, startDate: e.target.value })}
                />
                <input
-                 className={styles.input}
+                 className={styles.dateInput}
                  type="date"
                  value={filter.endDate}
                  onChange={(e) => setFilter({ ...filter, endDate: e.target.value })}
@@ -462,7 +462,7 @@ const handleTagChange = (tag: string) => {
               checked={filter.includeFuture}
               onChange={(e) => setFilter({ ...filter, includeFuture: e.target.checked })}
             />
-            Include Future Transactions
+            <span className={styles.additionalInfo}>Include Future Transactions</span>
            </label>
            </div>
 
@@ -480,7 +480,7 @@ const handleTagChange = (tag: string) => {
                  <option value="INCOME">Income</option>
                </select>
                <input
-                 className={styles.input}
+                 className={styles.dateInput}
                  type="date"
                  value={newTransaction.date}
                  onChange={(e) => setNewTransaction({ ...newTransaction, date: e.target.value })}
@@ -538,9 +538,9 @@ const handleTagChange = (tag: string) => {
                {/* Render optional tags here */}
               {optionalTags.length > 0 && (
                 <div>
-                  <h3>Select Optional Tags</h3>
+                  <h3 className={styles.h3}>Select Optional Tags</h3>
                   {optionalTags.map(tag => (
-                    <label key={tag}>
+                    <label className={styles.tags} key={tag}>
                       <input
                         type="checkbox"
                         checked={selectedTags.includes(tag)}
@@ -595,30 +595,42 @@ const handleTagChange = (tag: string) => {
           <ul className={styles.ul}>
             {transactions.map(transaction => {
               //console.log('Rendering transaction:', transaction); // Log each transaction
-
               return (
                 <li className={styles.li} key={transaction.id}>
                   <div className={styles.transactionRow}>
                     <span className={styles.transactionDetails}>
+                      {new Date(transaction.date + "T00:00:00").toLocaleDateString('en-US', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: '2-digit'
+                      }
+                      )} - {transaction.description} - ${transaction.amount.toFixed(2)}
+                    </span> 
+                    {/*<span className={styles.transactionDetails}>
                       {transaction.date} - {transaction.description} - ${transaction.amount.toFixed(2)}
-                      <p>{transaction.accountFrom && (
-                        <> Account: {transaction.accountFrom.type}</>
-                      )}</p>
-                    </span>
+                    </span> */}
                     <span className={styles.additionalInfo}>
-                    
-                      {transaction.budgetFrom && (
-                        <> - Budget: {transaction.budgetFrom.category.name}</>
-                      )}
-                      {transaction.tags && transaction.tags.length > 0 && (
-                        <> - Tags: {transaction.tags.join(', ')}</>
+                    {transaction.transactionType === 'INCOME' ? (
+                      <>Deposit</>
+                    ) : (
+                      <>
+                        {transaction.budgetFrom && (
+                          <> {transaction.budgetFrom.category.name} • </>
+                        )}
+                        {transaction.tags && transaction.tags.length > 0 && (
+                          <> {transaction.tags.join(', ')}</>
+                        )}
+                      </>
                       )}
                     </span>
+                    <span className={styles.accountInfo}>{transaction.accountFrom && (
+                        <>{transaction.accountFrom.description} - {transaction.accountFrom.type.charAt(0).toUpperCase() + transaction.accountFrom.type.slice(1).toLowerCase()}</>
+                      )}</span>
                   </div>
 
                   <div className={styles.actions}>
-                    <button onClick={() => setEditingTransaction(transaction)} className={styles.buttonEditDelete}>Edit</button>
-                    <button onClick={() => handleDeleteTransaction(transaction.id)} className={styles.buttonEditDelete}>Delete</button>
+                    <button onClick={() => setEditingTransaction(transaction)} className={styles.buttonEdit}>Edit</button>
+                    <button onClick={() => handleDeleteTransaction(transaction.id)} className={styles.buttonDelete}>Delete</button>
                   </div>
                 </li>
               );
@@ -633,27 +645,30 @@ const handleTagChange = (tag: string) => {
                setEditingTransaction(null);
              }}
            >
-             <h3>Edit Transaction</h3>
+             <h3 className={styles.h3}>Edit Transaction</h3>
              <input
+               className={styles.input}
                type="date"
                value={editingTransaction.date}
                onChange={e => setEditingTransaction({ ...editingTransaction, date: e.target.value })}
                required
              />
              <input
+               className={styles.input}
                type="number"
                value={editingTransaction.amount}
                onChange={e => setEditingTransaction({ ...editingTransaction, amount: parseFloat(e.target.value) })}
                required
              />
              <input
+               className={styles.input}
                type="text"
                value={editingTransaction.description}
                onChange={e => setEditingTransaction({ ...editingTransaction, description: e.target.value })}
                required
              />
-             <button type="submit">Save</button>
-             <button type="button" onClick={() => setEditingTransaction(null)}>Cancel</button>
+             <button className={styles.buttonEditDelete} type="submit">Save</button>
+             <button className={styles.buttonEditDelete} type="button" onClick={() => setEditingTransaction(null)}>Cancel</button>
            </form>
          )}
     
@@ -669,7 +684,7 @@ const handleTagChange = (tag: string) => {
              Previous
            </button>
     
-           <span> Page {currentPage + 1} of {totalPages} </span>
+           <span className={styles.transactionDetails}> Page {currentPage + 1} of {totalPages} </span>
     
            <button
              className={styles.button}

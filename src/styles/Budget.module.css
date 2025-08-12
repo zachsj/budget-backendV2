@@ -13,7 +13,7 @@
   margin-bottom: 1.5rem;
   text-align: center;
   font-weight: 600;
-  color: #333;
+  color: #110404;
 }
 
 .h2 {
@@ -21,18 +21,38 @@
   margin: 2rem 0 1rem;
   text-align: center;
   font-weight: 500;
-  color: #444;
+  color: #070202;
 }
 
 .select,
 .input {
   width: 100%;
-  padding: 0.65rem 0.75rem;
+  padding: 0.45rem 0.75rem;
   margin: 0.75rem 0;
   border: 1px solid #ccc;
   border-radius: 6px;
   font-size: 1rem;
   transition: border-color 0.2s ease;
+  background-color: #fff;
+  color: #0e0b0b; 
+}
+
+.catInput {
+  background-color: #fff;
+  color: #0e0b0b; 
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0.2rem 0.3rem;
+    
+}
+
+.dateInput {
+  background-color: #f1f1f9;
+  color: #0e0b0b; 
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 0.25rem 0.3rem;
+    
 }
 
 .select:focus,
@@ -69,12 +89,13 @@
   list-style-type: none;
   padding: 0;
   margin: 2rem 0 1rem;
+  color: #0d0202;
 }
 
 .li {
   background-color: #f8f8f8;
   margin-bottom: 0.75rem;
-  padding: 0.4rem .5rem;
+  padding: 0.45rem .5rem;
   border: 1px solid #ddd;
   border-radius: 6px;
   font-size: 0.95rem;
@@ -137,6 +158,7 @@
 
 .checkboxLabel {
   margin-left: 0.5rem; 
+  color: #555;
 }
 
 .overspent {

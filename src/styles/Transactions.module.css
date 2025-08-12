@@ -1,23 +1,29 @@
 .container {
-    max-width: 900px;
+    max-width: 1000px;
     margin: 0 auto;
     padding: 10px;
     font-family: Arial, sans-serif;
+   /* background-color: #e1eaf2; */ 
 }
 
 .h1 {
     text-align: center;
-    color: #333;
+    color: #0b0404;
 }
 
 .h2 {
     margin-top: 20px;
-    color: #555;
+    color: #060510;
+}
+
+.h3 {
+    color: #0d0202;
 }
 
 .ul {
     list-style-type: none;
     padding: 0;
+    color: #0d0202;
 }
 
 .li {
@@ -28,7 +34,12 @@
     border: 1px solid #ddd;
     margin: 5px 0;
     border-radius: 5px;
-    background-color: #f9f9f9;
+    background-color: #f1f9f9;
+}
+
+.tags {
+    margin-left: 4px;
+    color: #0a0707;
 }
 
 .actions {
@@ -41,6 +52,17 @@
     margin: 5px 0;
     border: 1px solid #ccc;
     border-radius: 5px;
+    background-color: #fff;
+    color: #0e0b0b; 
+}
+
+.dateInput {
+    padding: 6px;
+    margin: 5px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f1f1f9;
+    color: #0e0b0b; 
 }
 
 .button {
@@ -52,10 +74,21 @@
     transition: background-color 0.3s ease;
   }
 
-.buttonEditDelete {
+.buttonEdit {
     padding: 2px 7px;
     margin: 5px 0;
     background-color: #4CAF50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+.buttonDelete {
+    padding: 2px 7px;
+    margin: 5px 0;
+    background-color: #dc3545;
     color: white;
     border: none;
     cursor: pointer;
@@ -69,18 +102,20 @@
 
 .input[type="date"] {
     cursor: pointer;
+   
 }
 
 .formsContainer {
     display: flex; /* Use flexbox for side by side layout */
     justify-content: space-between; /* Space between the forms */
     margin: 15px 0; /* Margin between sections */
+    
 }
 
 .form {
     flex: 1; /* Allow each form to grow equally */
     margin: 0 10px; /* Space between the forms */
-    min-width: 300px; /* Minimum width for responsiveness */
+    min-width: 300px; /* Minimum width for responsiveness */  
 }
 
 .transactionRow {
@@ -90,19 +125,25 @@
   }
   
   .transactionDetails {
-    width: 300px; /* Adjust this width based on your longest left-side text */
+    width: 340px; /* Adjust this width based on your longest left-side text */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    color: #0e0b0b; 
   }
   
   .additionalInfo {
+    width: 280px;
     white-space: nowrap;
-    color: #555;
+    color: #0e0b0b; 
   }
   
-  
-  
+  .accountInfo {
+    color: #0e0b0b; 
+  }
+
+
+
   
   
   

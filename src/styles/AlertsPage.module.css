@@ -7,6 +7,7 @@
 .title {
   font-size: 1.5rem;
   margin-bottom: 1rem;
+  color: #555;
 }
 
 .dateRange {
@@ -18,6 +19,7 @@
 .alertList {
   list-style: none;
   padding: 0;
+  color: #555;
 }
 
 .alertItem {
@@ -28,4 +30,15 @@
   margin-bottom: 0.5rem;
 }
 
+.dateInput {
+  padding: 6px;
+  margin: 5px 0;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background-color: #f1f1f9;
+  color: #0e0b0b; 
+}
 
+.noAlerts {
+  color: #0e0b0b; 
+}

@@ -87,7 +87,7 @@ const AccountSetup = () => {
 
     return (
         <div className={styles.container}>
-            <h1>Set Up Your Tracking Account</h1>
+            <h1 className={styles.h1}>Set Up Your Tracking Account</h1>
             <form onSubmit={handleCreateAccount} className={styles.form}>
                 <input
                     type="text"
@@ -96,7 +96,7 @@ const AccountSetup = () => {
                     onChange={(e) => setDescription(e.target.value)}
                     required className={styles.input}
                 />
-                <select value={type} onChange={(e) => setType(e.target.value)}>
+                <select className={styles.accountInput} value={type} onChange={(e) => setType(e.target.value)}>
                     <option value="CHECKING">Checking</option>
                     <option value="SAVINGS">Savings</option>
                 </select>
@@ -110,7 +110,7 @@ const AccountSetup = () => {
                 <button type="submit" className={styles.button}>Create Account</button>
                 {visible && <div className={styles.notify}>{message}</div>}
             </form>
-            <h2>Your Accounts</h2>
+            <h2 className={styles.h2}>Your Accounts</h2>
             <ul>
                 {Array.isArray(accounts) && accounts.length > 0 ? (
                     accounts.map(account => (

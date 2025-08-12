@@ -141,7 +141,7 @@ const ViewBudgets = () => {
     };
 
     const fetchTopSpendingCategories = async () => {
-      const response = await fetch(`http://localhost:8080/api/budgets/top-spending`, {
+      const response = await fetch(`http://localhost:8080/api/budgets/top-spending?startDate=${startStr}&endDate=${endStr}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
@@ -153,7 +153,7 @@ const ViewBudgets = () => {
     };
 
     const fetchMonthlySpending = async () => {
-      const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending`, {
+      const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending?startDate=${startStr}&endDate=${endStr}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
@@ -190,7 +190,7 @@ const ViewBudgets = () => {
     };
 
     const fetchTopSpendingCategories = async () => {
-      const response = await fetch(`http://localhost:8080/api/budgets/top-spending`, {
+      const response = await fetch(`http://localhost:8080/api/budgets/top-spending?startDate=${startDate}&endDate=${endDate}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
@@ -202,7 +202,7 @@ const ViewBudgets = () => {
     };
 
     const fetchMonthlySpending = async () => {
-      const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending`, {
+      const response = await fetch(`http://localhost:8080/api/budgets/monthly-spending?startDate=${startDate}&endDate=${endDate}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (response.ok) {
@@ -224,12 +224,14 @@ const ViewBudgets = () => {
       <h1 className={styles.h1}>Budget Info</h1>
       <form onSubmit={handleSubmit}>
         <input
+          className={styles.dateInput}
           type="date"
           value={startDate}
           onChange={(e) => setStartDate(e.target.value)}
           required
         />
         <input
+          className={styles.dateInput}
           type="date"
           value={endDate}
           onChange={(e) => setEndDate(e.target.value)}
@@ -242,25 +244,33 @@ const ViewBudgets = () => {
       <ul className={styles.ul}>
         {Object.entries(budgetsData).map(([categoryName, { actualSpend, budgetAmount, overspent }]) => (
           <li key={categoryName} className={`${styles.li} ${overspent ? styles.overspent : ''}`}>
-            Category: {categoryName}, Actual Spend: ${actualSpend.toFixed(2)}, Budget Amount: ${budgetAmount.toFixed(2)}
+            {categoryName}: ${actualSpend.toFixed(2)} spent of ${budgetAmount.toFixed(2)} budget
           </li>
         ))}
       </ul>
 
       <h2 className={styles.h2}>Month-by-Month Spending</h2>
       <ul className={styles.ul}>
-        {Object.entries(monthlySpending).map(([month, totalSpend]) => (
-          <li key={month} className={styles.li}>
-            Month: {month}, Total Spend: ${totalSpend.toFixed(2)}
-          </li>
-        ))}
+        {Object.entries(monthlySpending).map(([month, totalSpend]) => {
+          const formattedMonth = new Date(`${month}-01T00:00:00`).toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+          });
+
+          return (
+            <li key={month} className={styles.li}>
+              {formattedMonth}: ${totalSpend.toFixed(2)}
+            </li>
+          );
+        })}
       </ul>
+
 
       <h2 className={styles.h2}>Top 5 Spending Categories</h2>
       <ul className={styles.ul}>
         {topSpending.map(({ category, totalSpend }) => (
           <li key={category.id} className={styles.li}>
-            Category: {category.name}, Total Spend: ${totalSpend.toFixed(2)}
+            {category.name}: ${totalSpend.toFixed(2)}
           </li>
         ))}
       </ul>

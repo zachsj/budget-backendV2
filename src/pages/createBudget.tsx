@@ -262,6 +262,7 @@ const CreateBudget = () => {
           ))}
         </select>
         <input
+          className={styles.catInput}
           type="text"
           value={newCategoryName}
           onChange={(e) => setNewCategoryName(e.target.value)}
@@ -304,8 +305,7 @@ const CreateBudget = () => {
       <ul className={styles.ul}>
         {budgets.map((budget) => (
           <li key={budget.id} className={styles.li}>
-            Category: {budget.category.name}, Amount: ${budget.amount}, Period: {budget.period},
-            Status: {budget.enabled ? 'Enabled' : 'Disabled'}
+            {budget.category.name}: ${budget.amount} ({budget.period}, {budget.enabled ? 'Enabled' : 'Disabled'})
             <div className={styles.buttonGroup}>
               <button
                 className={`${styles.button} ${styles.editButton}`}

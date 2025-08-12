@@ -55,6 +55,7 @@ const AlertsPage: React.FC = () => {
         <label>
           Start:
           <input
+            className={styles.dateInput}
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
@@ -63,6 +64,7 @@ const AlertsPage: React.FC = () => {
         <label>
           End:
           <input
+            className={styles.dateInput}
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
@@ -79,7 +81,7 @@ const AlertsPage: React.FC = () => {
           ))}
         </ul>
       ) : (
-        <p>No alerts found for this date range.</p>
+        <p className={styles.noAlerts}>No alerts found for this date range.</p>
       )}
     </div>
   );
