@@ -30,6 +30,7 @@ const Login = () => {
             const user = await response.json();
             setSessionToken(user.sessionToken);
             localStorage.setItem('sessionToken', user.sessionToken)
+            localStorage.setItem('fullName', user.fullName)
             setMessage('Login Successful!');
             setVisible(true);
             setTimeout(() => {
@@ -54,11 +55,20 @@ const Login = () => {
 
     return (
         <div className={styles.container}>
-        <form onSubmit={handleSubmit} className={styles.form}>
+        {visible && <div className={styles.notify}>{message}</div>}
+        <form onSubmit={handleSubmit} autoComplete="off"  className={styles.form}>
+        {/* fake inputs to avoid autofill */}
+        <input type="text" name="email" autoComplete="username" tabIndex={-1}
+            style={{ position: 'absolute', top: '-9999px', left: '-9999px', height: '0', width: '0', border: 'none', padding: '0', margin: '0'
+            }}
+            />
+            <input type="password" name="password" autoComplete="current-password" tabIndex={-1}
+                style={{ position: 'absolute', top: '-9999px', left: '-9999px', height: '0', width: '0', border: 'none', padding: '0', margin: '0'
+            }}
+            />
             <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} required className={styles.input} />
             <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required className={styles.input} />
             <button type="submit" className={styles.button}>Login</button>
-            {visible && <div className={styles.notify}>{message}</div>}
         </form>
         </div>
     );

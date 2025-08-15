@@ -1,6 +1,8 @@
 
 import { useState, useEffect, FormEvent } from 'react';
 import styles from '@/styles/Auth.module.css';
+import { useAuth } from '@/context/AuthContext';
+import { useRouter } from 'next/router';
 
 interface Account {
     id: number;
@@ -16,6 +18,8 @@ const AccountSetup = () => {
     const [accounts, setAccounts] = useState<Account[]>([]);
     const [message, setMessage] = useState('');
     const [visible, setVisible] = useState(false);
+    const { sessionToken } = useAuth();  // <--Here and line below
+    const router = useRouter();
 
     // Fetch existing accounts
         const fetchAccounts = async () => {
@@ -36,9 +40,24 @@ const AccountSetup = () => {
             }
         };
 
-    useEffect(() => {
+    /*useEffect(() => {
         fetchAccounts();
-    }, []);
+    }, []); */
+
+    useEffect(() => {  //<---added this whole thing
+        if (!sessionToken) {
+          router.push('/auth/login');
+        } else {
+          // Clear old state for safety
+          setAccounts([]);
+          setDescription('');
+          setBalance('');
+          fetchAccounts();
+        }
+      }, [sessionToken]);
+      
+      
+      
 
 
     // Handle account creation
@@ -66,7 +85,7 @@ const AccountSetup = () => {
             setVisible(true);
             setDescription('');
             setBalance('');
-            // Optionally refresh the account list
+            // refresh the account list
             fetchAccounts();
         } else {
             alert('Failed to create account');
@@ -89,6 +108,7 @@ const AccountSetup = () => {
         <div className={styles.container}>
             <h1 className={styles.h1}>Set Up Your Tracking Account</h1>
             <form onSubmit={handleCreateAccount} className={styles.form}>
+            {visible && <div className={styles.notify}>{message}</div>}
                 <input
                     type="text"
                     placeholder="Account Description"
@@ -108,7 +128,7 @@ const AccountSetup = () => {
                     required className={styles.input}
                 />
                 <button type="submit" className={styles.button}>Create Account</button>
-                {visible && <div className={styles.notify}>{message}</div>}
+                
             </form>
             <h2 className={styles.h2}>Your Accounts</h2>
             <ul>

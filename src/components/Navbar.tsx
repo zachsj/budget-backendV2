@@ -6,17 +6,26 @@ import AlertBell from './AlertBell';
 
 const Navbar: React.FC = () => {
     const { sessionToken, setSessionToken } = useAuth();
-    const isLoggedIn = !!sessionToken
+    const isLoggedIn = !!sessionToken //toggle, if sessionToken true or false, logged in or not
     const router = useRouter();
+    const fullName = typeof window !== 'undefined' ? localStorage.getItem('fullName') : '';
 
     const handleLogout = () => {
         setSessionToken(null);
         localStorage.removeItem('sessionToken');
+        localStorage.removeItem('fullName');
         router.push('/auth/login');
     }
 
     return (
         <nav className={styles.nav}>
+            {isLoggedIn && (
+            <div className={styles.welcome}>
+                        Welcome, <strong>{fullName}! </strong>
+                    </div>
+            )}
+
+            <div className={styles.links}>      
             <Link href="/">Home</Link>
             {!isLoggedIn ? (
                 <>
@@ -25,6 +34,8 @@ const Navbar: React.FC = () => {
                 </>
             ) : (
                 <>
+                    
+
                     <Link href="/profile">Profile</Link>
                     <Link href="/account/accountSetup">Track Account</Link>
                     <Link href="/transactions">Transactions</Link>
@@ -36,6 +47,7 @@ const Navbar: React.FC = () => {
                     </button>
                 </>
             )}
+            </div> 
         </nav>
     );
 };

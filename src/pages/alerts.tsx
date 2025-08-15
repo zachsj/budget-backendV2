@@ -45,7 +45,8 @@ const AlertsPage: React.FC = () => {
         }
       })
       .catch((err) => console.error("Failed to fetch alerts", err));
-  }, [sessionToken, startDate, endDate]);
+  }, [sessionToken, startDate, endDate]); 
+  
 
   return (
     <div className={styles.container}>

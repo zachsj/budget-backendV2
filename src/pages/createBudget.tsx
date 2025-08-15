@@ -51,10 +51,12 @@ const CreateBudget = () => {
   useEffect(() => {
     fetchCategories();
     fetchBudgets();
-  }, []);
-
+  }, []); 
+  
+  
   const fetchCategories = async () => {
       const token = localStorage.getItem('sessionToken');
+      if (!token) return;
       const response = await fetch('http://localhost:8080/api/categories', {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -68,6 +70,7 @@ const CreateBudget = () => {
 
   const fetchBudgets = async () => {
     const token = localStorage.getItem('sessionToken');
+    if (!token) return;
     const response = await fetch('http://localhost:8080/api/budgets', {
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -245,6 +248,7 @@ const CreateBudget = () => {
 
   return (
     <div className={styles.container}>
+      {visible && <div className={styles.notify}>{message}</div>}
       <h1 className={styles.h1}>{editingBudget ? 'Update Budget' : 'Create Budget'}</h1>
       <form onSubmit={editingBudget ? handleUpdateBudget : handleCreateBudget}>
         <select
@@ -290,7 +294,7 @@ const CreateBudget = () => {
         <button className={`${styles.button} ${styles.createButton}`} type="submit">
           {editingBudget ? 'Update Budget' : 'Create Budget'}
         </button>
-        {visible && <div className={styles.notify}>{message}</div>}
+  
         <label>
           <input
             type="checkbox"

@@ -1,11 +1,20 @@
 /* Navbar.module.css */
 
-.nav {
+/*.nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 1rem;
     background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+} */
+
+.nav {
+    display: flex;
+    flex-direction: column;
+    
+    background-color: #f8f9fa;
+    padding: 0.75rem 1rem;
     border-bottom: 1px solid #dee2e6;
 }
 
@@ -44,3 +53,21 @@
     margin-left: 15px; /* Add some spacing */
 }
 
+.welcome {
+    margin-right: 1rem;
+    font-weight: 500;
+    color: #333; /* or a lighter shade if your navbar background is dark */
+    margin-bottom: 1rem;
+    text-align: left;
+  }
+  
+  .welcome strong {
+    color: #0070f3;
+  }
+
+  .links {
+    display: flex;
+    justify-content: space-evenly;
+    width: 100%;
+  }
+  

@@ -120,8 +120,8 @@ const Transactions = () => {
    if (!sessionToken) {
      router.push('/auth/login');
    }
- }, [sessionToken, router]); 
- 
+ }, [sessionToken, router]);
+
   useEffect(() => {
    fetch('http://localhost:8080/api/budgets', {
      headers: {
@@ -131,7 +131,7 @@ const Transactions = () => {
      .then((res) => res.json())
      .then((data) => setBudgets(data))
      .catch((err) => console.error('Failed to fetch budgets:', err));
- }, []);
+ }, []); 
  
  
   const fetchAccounts = async () => {
@@ -186,7 +186,7 @@ useEffect(() => {
    };
 
   // Fetch transactions based on filter. See notes in AlertContext file regarding useCallback purpose.
-  const fetchTransactions = useCallback(async (page = 0, size = 10) => {
+  /*const fetchTransactions = useCallback(async (page = 0, size = 10) => {
     const token = localStorage.getItem('sessionToken');
   
     if (filter.includeFuture && filter.endDate) {
@@ -232,7 +232,69 @@ useEffect(() => {
     } else {
       console.error('Failed to fetch transactions:', response.status);
     }
-  }, [filter])
+  }, [filter])*/
+
+  const fetchTransactions = useCallback(async (page = 0, size = 10) => {
+    const token = localStorage.getItem('sessionToken');
+  
+  
+    if (filter.includeFuture && filter.endDate) {
+      await generateFutureTransactions(filter.endDate);
+    }
+  
+  
+    // Create params first
+    const params = new URLSearchParams();
+    params.append('page', page.toString());
+    params.append('size', size.toString());
+  
+  
+    if (filter.startDate && filter.startDate.trim() !== '') {
+      params.append('startDate', filter.startDate);
+    }
+  
+  
+    // Handle endDate logic
+    const today = new Date().toISOString().split('T')[0];
+    if (!filter.includeFuture) {
+      if (filter.endDate && filter.endDate.trim() !== '') {
+        // Use earlier of endDate or today
+        params.append('endDate', filter.endDate < today ? filter.endDate : today);
+      } else {
+        params.append('endDate', today);
+      }
+    } else if (filter.endDate && filter.endDate.trim() !== '') {
+      params.append('endDate', filter.endDate);
+    }
+  
+  
+    if (filter.budgetFromId !== null && filter.budgetFromId !== undefined) {
+      params.append('budgetFromId', filter.budgetFromId.toString());
+    }
+    if (filter.accountFromId !== null && filter.accountFromId !== undefined) {
+      params.append('accountFromId', filter.accountFromId.toString());
+    }
+  
+  
+    const url = `http://localhost:8080/api/transactions?${params.toString()}`;
+    const response = await fetch(url, {
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+  
+  
+    if (response.ok) {
+      const data = await response.json();
+      setTransactions(data.content);
+      setTotalPages(data.totalPages);
+      setCurrentPage(data.number);
+    } else {
+      console.error('Failed to fetch transactions:', response.status);
+    }
+  }, [filter]);
+    
 
   useEffect(() => {
     setCurrentPage(0);

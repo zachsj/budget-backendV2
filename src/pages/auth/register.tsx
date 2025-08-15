@@ -51,6 +51,15 @@ const Register = () => {
     };
 
     useEffect(() => {
+        // Clear the input fields when the component mounts
+        setEmail('');
+        setPassword('');
+        setFullName('');
+        setPhoneNumber('');
+    }, []);
+ 
+
+    useEffect(() => {
         if (visible) {
             const timer = setTimeout(() => {
                 setVisible(false);
@@ -63,13 +72,22 @@ const Register = () => {
 
     return (
         <div className={styles.container}>
-        <form onSubmit={handleSubmit} className={styles.form}>
-            <input type="email" placeholder="Email" onChange={(e) => setEmail(e.target.value)} required className={styles.input} />
-            <input type="password" placeholder="Password" onChange={(e) => setPassword(e.target.value)} required className={styles.input} />
+        {visible && <div className={styles.notify}>{message}</div>}
+        <form onSubmit={handleSubmit} autoComplete="off" className={styles.form}>
+            {/* fake inputs to avoid autofill */}
+            <input type="text" name="email" autoComplete="username" tabIndex={-1}
+            style={{ position: 'absolute', top: '-9999px', left: '-9999px', height: '0', width: '0', border: 'none', padding: '0', margin: '0'
+            }}
+            />
+            <input type="password" name="password" autoComplete="current-password" tabIndex={-1}
+                style={{ position: 'absolute', top: '-9999px', left: '-9999px', height: '0', width: '0', border: 'none', padding: '0', margin: '0'
+            }}
+            />
+            <input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required className={styles.input} autoComplete="off" />
+            <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required className={styles.input} autoComplete="off" />
             <input type="text" placeholder="Full Name" onChange={(e) => setFullName(e.target.value)} required className={styles.input} />
             <input type="text" placeholder="Phone Number" onChange={(e) => setPhoneNumber(e.target.value)} required className={styles.input} />
             <button type="submit" className={styles.button}>Sign Up</button>
-            {visible && <div className={styles.notify}>{message}</div>}
         </form>
         </div>
     );

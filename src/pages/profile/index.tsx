@@ -27,7 +27,8 @@ const Profile = () => {
             }
             fetchUserProfile(storedToken);
         }
-    }, [router, sessionToken, setSessionToken]);
+    }, [router, sessionToken, setSessionToken]); 
+
 
     const fetchUserProfile = async (token: string) => {
         const response = await fetch('http://localhost:8080/api/auth/profile', {
